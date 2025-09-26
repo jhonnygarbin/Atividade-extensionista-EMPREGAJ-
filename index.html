@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <title>EmpregaJá - Plataforma de Vagas</title>
+</head>
+<body>
+  <h1>EmpregaJá - Plataforma de Vagas</h1>
+  <form id="formVaga">
+    <input type="text" id="titulo" placeholder="Título" required />
+    <input type="text" id="descricao" placeholder="Descrição" required />
+    <input type="text" id="localidade" placeholder="Localidade" required />
+    <input type="text" id="tipo" placeholder="Tipo (Ex: Estágio, CLT)" required />
+    <input type="text" id="contato" placeholder="Contato" required />
+    <button type="submit">Cadastrar Vaga</button>
+  </form>
+
+  <h2>Vagas Cadastradas</h2>
+  <ul id="listaVagas"></ul>
+
+  <script>
+    async function carregarVagas() {
+      const res = await fetch("http://localhost:3000/vagas");
+      const vagas = await res.json();
+      const lista = document.getElementById("listaVagas");
+      lista.innerHTML = "";
+      vagas.forEach(v => {
+        const li = document.createElement("li");
+        li.textContent = `${v.titulo} - ${v.descricao} - ${v.localidade} (${v.tipo}) | Contato: ${v.contato}`;
+        lista.appendChild(li);
+      });
+    }
+
+    document.getElementById("formVaga").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const vaga = {
+        titulo: document.getElementById("titulo").value,
+        descricao: document.getElementById("descricao").value,
+        localidade: document.getElementById("localidade").value,
+        tipo: document.getElementById("tipo").value,
+        contato: document.getElementById("contato").value,
+      };
+      await fetch("http://localhost:3000/vagas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(vaga),
+      });
+      carregarVagas();
+      e.target.reset();
+    });
+
+    carregarVagas();
+  </script>
+</body>
+</html>
